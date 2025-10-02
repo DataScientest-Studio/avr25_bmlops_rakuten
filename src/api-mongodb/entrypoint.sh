@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# Appeler le script Vault pour récupérer les certificats et la clé privée
+HTTP_CODE=$(curl -k -o /dev/null -s -w "%{http_code}\n" https://$MONGODB_SERVICE_NAME/health)
+# Vous pouvez ajouter une logique conditionnelle ici
+until [ $HTTP_CODE -eq 200 ]; do
+    HTTP_CODE=$(curl -k -o /dev/null -s -w "%{http_code}\n" https://$MONGODB_SERVICE_NAME/health)
+    echo "Waiting for Mongodb service to be healthy."
+    sleep 1
+done
+
+vault.sh
+
+API_MONGODB_INTERNAL_SECRET_KEY=$(cat $API_MONGODB_INTERNAL_SECRET_KEY_PATH)
+
+set -m
+
+exec uvicorn main:app --host 0.0.0.0 --port 8000 --ssl-keyfile $API_MONGODB_KEY_PATH --ssl-certfile $API_MONGODB_CERT_PATH  --ssl-ca-certs $API_MONGODB_CA_PATH --ssl-cert-reqs 2 &
+
+jobs
+
+nginx-fcgiwrap.sh
+
+nginx-conf.sh
+
+fg %1

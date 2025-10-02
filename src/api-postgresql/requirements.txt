@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pytest
+httpx
+motor
+asyncpg
+python-jose
+passlib
+fastapi-jwt-auth
+python-multipart
+anyio
+pytest-asyncio
+pydantic-settings
